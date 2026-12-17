@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Repères — Mes moyennes & Bac</title>
+  <style>
+    :root {
+      --bg: #F3F5F1;
+      --panel: #FFFFFF;
+      --ink: #1C2925;
+      --muted: #78847E;
+      --green: #347A68;
+      --dark: #183B35;
+      --dark-active: #244D45;
+      --lime: #D7F16A;
+      --border: #DDE4DE;
+      --danger: #A9493D;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px;
+    }
+
+    .topbar {
+      background: var(--dark);
+      color: #fff;
+      padding: 16px 18px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge {
+      background: var(--lime);
+      color: var(--dark);
+      font-weight: 800;
+      font-size: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-title { font-weight: 800; letter-spacing: 0.5px; font-size: 15px; }
+    .brand-sub { color: #A8BDB4; font-size: 11px; font-weight: 700; }
+
+    .eyebrow {
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-label { color: var(--muted); font-size: 10px; font-weight: 800; text-transform: uppercase; }
+    .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+    .big-avg { font-size: 32px; font-weight: 800; color: var(--green); margin: 6px 0 10px; }
+
+    .bar-wrap {
+      background: #E6F1EA;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .subject-row {
+      display: grid;
+      grid-template-columns: 115px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #EEF2EE;
+      font-size: 14px;
+    }
+
+    .subject-row:last-child { border-bottom: none; }
+    .subject-val { text-align: right; font-weight: 700; color: var(--muted); }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 12px 0 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #FAFBF9;
+      color: var(--ink);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button.btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 11px;
+      background: var(--dark);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.btn:active { background: var(--dark-active); }
+
+    button.btn-secondary {
+      background: #EEF3F0;
+      color: var(--ink);
+      margin-top: 8px;
+    }
+
+    .note-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: #F6F8F5;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--danger);
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .msg { font-size: 13px; font-weight: 700; color: var(--green); margin-top: 10px; }
+    .err { color: var(--danger); }
+
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--dark);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      gap: 6px;
+      z-index: 10;
+    }
+
+    .tab {
+      background: transparent;
+      color: #D7E2DC;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: var(--dark-active);
+      color: var(--lime);
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="badge">R</div>
+        <div>
+          <div class="brand-title">REPÈRES</div>
+          <div class="brand-sub">MES MOYENNES & BAC</div>
+        </div>
+      </div>
+      <div style="font-size:12px; color:#A8BDB4; font-weight:700;">MODE PERSO</div>
+    </div>
+
+    <!-- 01. VUE D'ENSEMBLE -->
+    <section id="page-home" class="page active">
+      <div class="eyebrow">Tableau de bord</div>
+      <h1>Vue d’ensemble</h1>
+      <p class="subtitle">Tes moyennes enregistrées et ta progression globale sur 20.</p>
+
+      <div class="stats">
+        <div class="card" style="margin:0;">
+          <div class="stat-label">Matières</div>
+          <div class="stat-val" id="stat-subjects">0</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="stat-label">Moyenne</div>
+          <div class="stat-val" id="stat-avg">—</div>
+        </div>
+        <div class="card" style="margin:0;">
+          <div class="stat-label">Notes</div>
+          <div class="stat-val" id="stat-notes">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">Moyenne générale estimée</div>
+        <div class="big-avg" id="home-big-avg">— / 20</div>
+        <div class="bar-wrap"><div class="bar-fill" id="home-bar" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label" style="margin-bottom:6px;">Détail par matière</div>
+        <div id="home-subjects"></div>
+      </div>
+    </section>
+
+    <!-- 02. CALCUL PRÉCIS PAR MATIÈRE (LOGIQUE precis_moy) -->
+    <section id="page-grades" class="page">
+      <div class="eyebrow">Calcul précis par matière</div>
+      <h1>Mes notes</h1>
+      <p class="subtitle">Ajoute tes notes et leurs coefficients : la moyenne de la matière se met à jour en direct.</p>
+
+      <div class="card">
+        <label for="subject-select">Matière</label>
+        <select id="subject-select"></select>
+
+        <div class="grid-2">
+          <div>
+            <label for="note-input">Note sur 20</label>
+            <input id="note-input" type="text" inputmode="decimal" placeholder="ex: 14,5" />
+          </div>
+          <div>
+            <label for="coef-input">Coefficient</label>
+            <input id="coef-input" type="text" inputmode="decimal" placeholder="ex: 2" />
+          </div>
+        </div>
+
+        <button class="btn" id="add-note-btn">Ajouter cette note</button>
+        <button class="btn btn-secondary" id="clear-subject-btn">Effacer les notes de cette matière</button>
+        <div id="grade-msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="stat-label">Moyenne de la matière</div>
+        <div class="big-avg" id="subject-avg">— / 20</div>
+        <div id="notes-list"></div>
+      </div>
+    </section>
+
+    <!-- 03. OBJECTIF BAC -->
+    <section id="page-bac" class="page">
+      <div class="eyebrow">Simulateur</div>
+      <h1>Objectif bac</h1>
+      <p class="subtitle">Estime la moyenne à viser aux épreuves restantes selon la mention souhaitée.</p>
+
+      <div class="card">
+        <label for="bac-fre">Français écrit en première (/20)</label>
+        <input id="bac-fre" type="text" inputmode="decimal" placeholder="ex: 13" />
+
+        <label for="bac-fro">Français oral en première (/20)</label>
+        <input id="bac-fro" type="text" inputmode="decimal" placeholder="ex: 15" />
+
+        <label for="bac-maths">Mathématiques en première (/20)</label>
+        <input id="bac-maths" type="text" inputmode="decimal" placeholder="ex: 14" />
+
+        <label for="bac-mention">Mention visée</label>
+        <select id="bac-mention">
+          <option value="1000">Sans mention (1000 pts)</option>
+          <option value="1200" selected>Assez bien (1200 pts)</option>
+          <option value="1400">Bien (1400 pts)</option>
+          <option value="1600">Très bien (1600 pts)</option>
+        </select>
+
+        <button class="btn" id="calc-bac-btn">Calculer mon objectif</button>
+      </div>
+
+      <div class="card" id="bac-result">
+        <div class="stat-label">Résultat</div>
+        <div style="font-size:18px; font-weight:800; margin-top:6px;">Ton estimation s’affichera ici</div>
+        <div class="subtitle" style="margin:6px 0 0;">Renseigne tes notes anticipées puis lance le calcul.</div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab active" data-target="page-home">01 · Aperçu</button>
+    <button class="tab" data-target="page-grades">02 · Mes notes</button>
+    <button class="tab" data-target="page-bac">03 · Objectif bac</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "reperes_perso_v1";
+    const DEFAULT_SUBJECTS = ["Maths", "NSI", "Physique-Chimie", "SVT", "Français", "Histoire-Géo", "Anglais", "EPS"];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      const subjects = {};
+      DEFAULT_SUBJECTS.forEach((s) => { subjects[s] = []; });
+      return { subjects, bac: { fre: "", fro: "", maths: "", mention: "1200" } };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function parseNum(str, min, max, label) {
+      const cleaned = String(str ?? "").trim().replace(",", ".");
+      if (cleaned === "") throw new Error(`Entre une valeur pour « ${label} ».`);
+      const val = Number(cleaned);
+      if (Number.isNaN(val) || !Number.isFinite(val)) throw new Error(`Valeur invalide pour « ${label} ».`);
+      if (min !== null && val < min) throw new Error(`« ${label} » doit être supérieur ou égal à ${min}.`);
+      if (max !== null && val > max) throw new Error(`« ${label} » doit être inférieur ou égal à ${max}.`);
+      return val;
+    }
+
+    // Équivalent de ta boucle precis_moy() pour une matière donnée
+    function subjectAverage(notesArr) {
+      let totalCoef = 0;
+      let weightedSum = 0;
+      for (const item of notesArr) {
+        totalCoef += item.coef;
+        weightedSum += item.note * item.coef;
+      }
+      return totalCoef > 0 ? weightedSum / totalCoef : null;
+    }
+
+    function globalAverage() {
+      const avgs = Object.values(state.subjects)
+        .map(subjectAverage)
+        .filter((v) => v !== null);
+      if (!avgs.length) return null;
+      return avgs.reduce((a, b) => a + b, 0) / avgs.length;
+    }
+
+    function renderSubjectsSelect() {
+      const sel = document.getElementById("subject-select");
+      const current = sel.value || Object.keys(state.subjects)[0];
+      sel.innerHTML = "";
+      Object.keys(state.subjects).forEach((subj) => {
+        const opt = document.createElement("option");
+        opt.value = subj;
+        opt.textContent = subj;
+        sel.appendChild(opt);
+      });
+      sel.value = current;
+    }
+
+    function renderGradesPage() {
+      const subj = document.getElementById("subject-select").value;
+      const list = state.subjects[subj] || [];
+      const avg = subjectAverage(list);
+      document.getElementById("subject-avg").textContent = avg !== null ? `${avg.toFixed(2)} / 20` : "— / 20";
+
+      const container = document.getElementById("notes-list");
+      container.innerHTML = "";
+      if (!list.length) {
+        container.innerHTML = `<div style="color:var(--muted); font-size:13px;">Aucune note enregistrée en ${subj}.</div>`;
+        return;
+      }
+      list.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "note-item";
+        row.innerHTML = `<span><strong>${item.note}</strong> / 20 · <span style="color:var(--muted);">coef ${item.coef}</span></span>`;
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "Suppr.";
+        del.onclick = () => {
+          state.subjects[subj].splice(idx, 1);
+          saveState();
+          renderGradesPage();
+          renderHomePage();
+        };
+        row.appendChild(del);
+        container.appendChild(row);
+      });
+    }
+
+    function renderHomePage() {
+      const names = Object.keys(state.subjects);
+      const totalNotes = Object.values(state.subjects).reduce((acc, arr) => acc + arr.length, 0);
+      const gAvg = globalAverage();
+
+      document.getElementById("stat-subjects").textContent = names.length;
+      document.getElementById("stat-avg").textContent = gAvg !== null ? gAvg.toFixed(2) : "—";
+      document.getElementById("stat-notes").textContent = totalNotes;
+
+      document.getElementById("home-big-avg").textContent = gAvg !== null ? `${gAvg.toFixed(2)} / 20` : "— / 20";
+      document.getElementById("home-bar").style.width = `${gAvg !== null ? Math.min(100, (gAvg / 20) * 100) : 0}%`;
+
+      const listEl = document.getElementById("home-subjects");
+      listEl.innerHTML = "";
+      names.forEach((subj) => {
+        const avg = subjectAverage(state.subjects[subj]);
+        const pct = avg !== null ? Math.min(100, (avg / 20) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "subject-row";
+        row.innerHTML = `
+          <span>${subj}</span>
+          <div class="bar-wrap" style="margin:0;"><div class="bar-fill" style="width:${pct}%"></div></div>
+          <span class="subject-val">${avg !== null ? `${avg.toFixed(2)}/20` : "—"}</span>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderBacInputs() {
+      document.getElementById("bac-fre").value = state.bac?.fre ?? "";
+      document.getElementById("bac-fro").value = state.bac?.fro ?? "";
+      document.getElementById("bac-maths").value = state.bac?.maths ?? "";
+      document.getElementById("bac-mention").value = state.bac?.mention ?? "1200";
+    }
+
+    document.getElementById("add-note-btn").addEventListener("click", () => {
+      const msg = document.getElementById("grade-msg");
+      msg.className = "msg";
+      try {
+        const subj = document.getElementById("subject-select").value;
+        const note = parseNum(document.getElementById("note-input").value, 0, 20, "Note");
+        const coef = parseNum(document.getElementById("coef-input").value, 0.1, null, "Coefficient");
+        state.subjects[subj].push({ note, coef });
+        saveState();
+        document.getElementById("note-input").value = "";
+        msg.textContent = `Note ${note}/20 (coef ${coef}) ajoutée en ${subj}.`;
+        renderGradesPage();
+        renderHomePage();
+      } catch (err) {
+        msg.className = "msg err";
+        msg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("clear-subject-btn").addEventListener("click", () => {
+      const subj = document.getElementById("subject-select").value;
+      state.subjects[subj] = [];
+      saveState();
+      renderGradesPage();
+      renderHomePage();
+    });
+
+    document.getElementById("subject-select").addEventListener("change", renderGradesPage);
+
+    document.getElementById("calc-bac-btn").addEventListener("click", () => {
+      const resBox = document.getElementById("bac-result");
+      try {
+        const fre = parseNum(document.getElementById("bac-fre").value, 0, 20, "Français écrit");
+        const fro = parseNum(document.getElementById("bac-fro").value, 0, 20, "Français oral");
+        const maths = parseNum(document.getElementById("bac-maths").value, 0, 20, "Mathématiques");
+        const threshold = Number(document.getElementById("bac-mention").value);
+        const mentionLabel = document.getElementById("bac-mention").selectedOptions[0].textContent.split(" (")[0];
+
+        state.bac = {
+          fre: document.getElementById("bac-fre").value,
+          fro: document.getElementById("bac-fro").value,
+          maths: document.getElementById("bac-maths").value,
+          mention: String(threshold)
+        };
+        saveState();
+
+        const gAvg = globalAverage() ?? 0;
+        const points = gAvg * 40 + fre * 5 + fro * 5 + maths * 2;
+        const missing = threshold - points;
+        const required = Math.max(0, missing / 48);
+
+        let headline, detail, color;
+        if (missing <= 0) {
+          headline = "Objectif atteint";
+          detail = `Tu dépasses déjà le seuil de ${threshold} points (${points.toFixed(1)} pts estimés).`;
+          color = "var(--green)";
+        } else if (required > 20) {
+          headline = "Objectif hors d’atteinte";
+          detail = `Il faudrait ${missing.toFixed(1)} points supplémentaires aux épreuves restantes (${points.toFixed(1)} pts estimés).`;
+          color = "var(--danger)";
+        } else {
+          headline = `${required.toFixed(2)} / 20 à viser`;
+          detail = `Pour la mention « ${mentionLabel} » (${threshold} pts), il manque ${missing.toFixed(1)} points (${points.toFixed(1)} pts estimés).`;
+          color = "var(--green)";
+        }
+
+        resBox.innerHTML = `
+          <div class="stat-label">Résultat de la simulation</div>
+          <div style="font-size:24px; font-weight:800; color:${color}; margin-top:8px;">${headline}</div>
+          <div style="color:var(--muted); font-size:13px; margin-top:6px;">${detail}</div>
+        `;
+      } catch (err) {
+        resBox.innerHTML = `
+          <div class="stat-label">Erreur de saisie</div>
+          <div style="color:var(--danger); font-weight:700; margin-top:8px;">${err.message}</div>
+        `;
+      }
+    });
+
+    document.querySelectorAll(".tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.target).classList.add("active");
+        if (btn.dataset.target === "page-home") renderHomePage();
+        if (btn.dataset.target === "page-grades") renderGradesPage();
+      });
+    });
+
+    renderSubjectsSelect();
+    renderBacInputs();
+    renderHomePage();
+    renderGradesPage();
+  </script>
+</body>
+</html>
