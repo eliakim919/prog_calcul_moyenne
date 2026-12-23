@@ -1,576 +1,378 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Repères — Mes moyennes & Bac</title>
-  <style>
-    :root {
-      --bg: #F3F5F1;
-      --panel: #FFFFFF;
-      --ink: #1C2925;
-      --muted: #78847E;
-      --green: #347A68;
-      --dark: #183B35;
-      --dark-active: #244D45;
-      --lime: #D7F16A;
-      --border: #DDE4DE;
-      --danger: #A9493D;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding-bottom: 84px;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 20px 16px;
-    }
-
-    .topbar {
-      background: var(--dark);
-      color: #fff;
-      padding: 16px 18px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 18px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .badge {
-      background: var(--lime);
-      color: var(--dark);
-      font-weight: 800;
-      font-size: 18px;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      display: grid;
-      place-items: center;
-    }
-
-    .brand-title { font-weight: 800; letter-spacing: 0.5px; font-size: 15px; }
-    .brand-sub { color: #A8BDB4; font-size: 11px; font-weight: 700; }
-
-    .eyebrow {
-      color: var(--green);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
-    h1 { margin: 0 0 4px; font-size: 26px; }
-    .subtitle { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
-
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .stat-label { color: var(--muted); font-size: 10px; font-weight: 800; text-transform: uppercase; }
-    .stat-val { font-size: 20px; font-weight: 800; margin-top: 4px; }
-
-    .big-avg { font-size: 32px; font-weight: 800; color: var(--green); margin: 6px 0 10px; }
-
-    .bar-wrap {
-      background: #E6F1EA;
-      height: 10px;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 6px;
-    }
-
-    .bar-fill {
-      height: 100%;
-      background: var(--green);
-      border-radius: 999px;
-      transition: width 0.25s ease;
-    }
-
-    .subject-row {
-      display: grid;
-      grid-template-columns: 115px 1fr 78px;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 0;
-      border-bottom: 1px solid #EEF2EE;
-      font-size: 14px;
-    }
-
-    .subject-row:last-child { border-bottom: none; }
-    .subject-val { text-align: right; font-weight: 700; color: var(--muted); }
-
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      margin: 12px 0 5px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 15px;
-      background: #FAFBF9;
-      color: var(--ink);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    button.btn {
-      width: 100%;
-      margin-top: 14px;
-      padding: 13px 16px;
-      border: none;
-      border-radius: 11px;
-      background: var(--dark);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    button.btn:active { background: var(--dark-active); }
-
-    button.btn-secondary {
-      background: #EEF3F0;
-      color: var(--ink);
-      margin-top: 8px;
-    }
-
-    .note-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 12px;
-      background: #F6F8F5;
-      border-radius: 10px;
-      margin-top: 8px;
-      font-size: 14px;
-    }
-
-    .del-btn {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-
-    .msg { font-size: 13px; font-weight: 700; color: var(--green); margin-top: 10px; }
-    .err { color: var(--danger); }
-
-    .tabbar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--dark);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      gap: 6px;
-      z-index: 10;
-    }
-
-    .tab {
-      background: transparent;
-      color: #D7E2DC;
-      border: none;
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tab.active {
-      background: var(--dark-active);
-      color: var(--lime);
-    }
-
-    .page { display: none; }
-    .page.active { display: block; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Repères Bac</title>
+<meta name="claude:search" content="Calculateur de moyennes pour le baccalauréat, voie générale ou technologique. On saisit ses notes par matière, par trimestre ou semestre, pour voir sa moyenne générale, son contrôle continu et la note à viser. Page mobile verte avec trois onglets.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Repères Bac">
+<style>
+:root{--bg:#F3F5F1;--panel:#FFF;--ink:#1C2925;--muted:#66736C;--green:#347A68;--dark:#183B35;--dark-active:#244D45;--lime:#D7F16A;--border:#DDE4DE;--danger:#A9493D}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.container{max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 20px}
+.topbar{background:var(--dark);color:#fff;padding:16px 18px;border-radius:16px;display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.badge{background:var(--lime);color:var(--dark);font-weight:800;font-size:18px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.brand-title{font-weight:800;letter-spacing:.5px;font-size:15px}
+.brand-sub{color:#A8BDB4;font-size:11px;font-weight:700}
+.eyebrow{color:var(--green);font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+h1{margin:0 0 4px;font-size:26px}
+.subtitle,.hint{color:var(--muted);font-size:14px;margin:0 0 16px}
+.hint{font-size:13px;margin:8px 0 0}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+summary{font-weight:800;cursor:pointer}
+.stat-label{color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase}
+.big{font-size:32px;font-weight:800;color:var(--green);margin:6px 0 10px}
+.bar-wrap{background:#E6F1EA;height:10px;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--green);border-radius:999px;transition:width .25s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats .card .big{font-size:26px}
+.subject-row{display:grid;grid-template-columns:minmax(0,1.3fr) 1fr 62px;align-items:center;gap:10px;padding:9px 0;border:0;border-bottom:1px solid #EEF2EE;font:inherit;font-size:14px;width:100%;background:none;color:inherit;text-align:left;cursor:pointer}
+.subject-row span:last-child{text-align:right;font-weight:700;color:var(--muted)}
+label{display:block;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin:12px 0 5px}
+input,select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--border);border-radius:10px;font:inherit;font-size:16px;background:#FAFBF9;color:var(--ink)}
+input.bad{border-color:var(--danger);background:#FBEDEB}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.pills{display:flex;gap:6px;margin-bottom:8px}
+.pills button{flex:1;border:0;border-radius:10px;padding:10px 4px;font:inherit;font-size:13px;font-weight:700;background:#E6F1EA;color:var(--dark);cursor:pointer}
+.pills button.active{background:var(--dark);color:var(--lime)}
+.btn{width:100%;margin-top:14px;padding:13px 16px;border:0;border-radius:11px;background:var(--dark);color:#fff;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.btn-secondary{background:#EEF3F0;color:var(--ink);margin-top:8px}
+.note-item{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#F6F8F5;border-radius:10px;margin-top:8px;font-size:14px}
+.del{background:none;border:0;color:var(--danger);font:inherit;font-weight:700;cursor:pointer;padding:4px 8px}
+.msg{font-size:13px;font-weight:700;color:var(--danger);margin-top:8px}
+.tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--dark);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
+.tab{background:none;color:#D7E2DC;border:0;border-radius:10px;padding:11px 6px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.tab.active{background:var(--dark-active);color:var(--lime)}
+.page{display:none}.page.active{display:block}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="topbar">
-      <div class="brand">
-        <div class="badge">R</div>
-        <div>
-          <div class="brand-title">REPÈRES</div>
-          <div class="brand-sub">MES MOYENNES & BAC</div>
-        </div>
-      </div>
-      <div style="font-size:12px; color:#A8BDB4; font-weight:700;">MODE PERSO</div>
+<div class="container">
+<div class="topbar"><div class="badge">R</div><div><div class="brand-title">REPÈRES</div><div class="brand-sub">MES MOYENNES &amp; BAC</div></div></div>
+
+<section id="page-home" class="page active">
+  <div class="eyebrow">Tableau de bord</div>
+  <h1>Vue d’ensemble</h1>
+  <p class="subtitle">Là où tu en es, sur 20.</p>
+
+  <details class="card" id="profile">
+    <summary>Mon profil (à remplir en premier)</summary>
+    <label for="voie">Voie</label>
+    <select id="voie"><option value="G">Générale</option><option value="T">Technologique</option></select>
+    <label for="mode">Mon lycée fonctionne en</label>
+    <select id="mode"><option value="3">Trimestres</option><option value="2">Semestres</option></select>
+    <label for="n-spe1">Spécialité 1 (gardée en Terminale)</label><input id="n-spe1" placeholder="ex : Mathématiques">
+    <label for="n-spe2">Spécialité 2 (gardée en Terminale)</label><input id="n-spe2" placeholder="ex : SES">
+    <label for="n-speab">Spécialité abandonnée après la Première</label><input id="n-speab" placeholder="ex : Physique-Chimie">
+    <div class="grid-2">
+      <div><label for="n-lva">Langue A</label><input id="n-lva" placeholder="ex : Anglais"></div>
+      <div><label for="n-lvb">Langue B</label><input id="n-lvb" placeholder="ex : Espagnol"></div>
     </div>
+    <label for="opt-name">Ajouter une option</label><input id="opt-name" placeholder="ex : Maths expertes">
+    <label for="opt-years">Suivie en</label>
+    <select id="opt-years"><option value="T">Terminale seulement</option><option value="1">Première seulement</option><option value="1T">Première et Terminale</option></select>
+    <button class="btn btn-secondary" id="add-opt">+ Ajouter l’option</button>
+    <div id="opt-list"></div>
+  </details>
 
-    <!-- 01. VUE D'ENSEMBLE -->
-    <section id="page-home" class="page active">
-      <div class="eyebrow">Tableau de bord</div>
-      <h1>Vue d’ensemble</h1>
-      <p class="subtitle">Tes moyennes enregistrées et ta progression globale sur 20.</p>
+  <div class="pills" data-years></div>
+  <div class="pills" data-periods="home"></div>
 
-      <div class="stats">
-        <div class="card" style="margin:0;">
-          <div class="stat-label">Matières</div>
-          <div class="stat-val" id="stat-subjects">0</div>
-        </div>
-        <div class="card" style="margin:0;">
-          <div class="stat-label">Moyenne</div>
-          <div class="stat-val" id="stat-avg">—</div>
-        </div>
-        <div class="card" style="margin:0;">
-          <div class="stat-label">Notes</div>
-          <div class="stat-val" id="stat-notes">0</div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="stat-label">Moyenne générale estimée</div>
-        <div class="big-avg" id="home-big-avg">— / 20</div>
-        <div class="bar-wrap"><div class="bar-fill" id="home-bar" style="width:0%"></div></div>
-      </div>
-
-      <div class="card">
-        <div class="stat-label" style="margin-bottom:6px;">Détail par matière</div>
-        <div id="home-subjects"></div>
-      </div>
-    </section>
-
-    <!-- 02. CALCUL PRÉCIS PAR MATIÈRE (LOGIQUE precis_moy) -->
-    <section id="page-grades" class="page">
-      <div class="eyebrow">Calcul précis par matière</div>
-      <h1>Mes notes</h1>
-      <p class="subtitle">Ajoute tes notes et leurs coefficients : la moyenne de la matière se met à jour en direct.</p>
-
-      <div class="card">
-        <label for="subject-select">Matière</label>
-        <select id="subject-select"></select>
-
-        <div class="grid-2">
-          <div>
-            <label for="note-input">Note sur 20</label>
-            <input id="note-input" type="text" inputmode="decimal" placeholder="ex: 14,5" />
-          </div>
-          <div>
-            <label for="coef-input">Coefficient</label>
-            <input id="coef-input" type="text" inputmode="decimal" placeholder="ex: 2" />
-          </div>
-        </div>
-
-        <button class="btn" id="add-note-btn">Ajouter cette note</button>
-        <button class="btn btn-secondary" id="clear-subject-btn">Effacer les notes de cette matière</button>
-        <div id="grade-msg" class="msg"></div>
-      </div>
-
-      <div class="card">
-        <div class="stat-label">Moyenne de la matière</div>
-        <div class="big-avg" id="subject-avg">— / 20</div>
-        <div id="notes-list"></div>
-      </div>
-    </section>
-
-    <!-- 03. OBJECTIF BAC -->
-    <section id="page-bac" class="page">
-      <div class="eyebrow">Simulateur</div>
-      <h1>Objectif bac</h1>
-      <p class="subtitle">Estime la moyenne à viser aux épreuves restantes selon la mention souhaitée.</p>
-
-      <div class="card">
-        <label for="bac-fre">Français écrit en première (/20)</label>
-        <input id="bac-fre" type="text" inputmode="decimal" placeholder="ex: 13" />
-
-        <label for="bac-fro">Français oral en première (/20)</label>
-        <input id="bac-fro" type="text" inputmode="decimal" placeholder="ex: 15" />
-
-        <label for="bac-maths">Mathématiques en première (/20)</label>
-        <input id="bac-maths" type="text" inputmode="decimal" placeholder="ex: 14" />
-
-        <label for="bac-mention">Mention visée</label>
-        <select id="bac-mention">
-          <option value="1000">Sans mention (1000 pts)</option>
-          <option value="1200" selected>Assez bien (1200 pts)</option>
-          <option value="1400">Bien (1400 pts)</option>
-          <option value="1600">Très bien (1600 pts)</option>
-        </select>
-
-        <button class="btn" id="calc-bac-btn">Calculer mon objectif</button>
-      </div>
-
-      <div class="card" id="bac-result">
-        <div class="stat-label">Résultat</div>
-        <div style="font-size:18px; font-weight:800; margin-top:6px;">Ton estimation s’affichera ici</div>
-        <div class="subtitle" style="margin:6px 0 0;">Renseigne tes notes anticipées puis lance le calcul.</div>
-      </div>
-    </section>
+  <div class="stats">
+    <div class="card"><div class="stat-label">Moyenne générale</div><div class="big" id="gen-avg">—</div><div class="hint" id="gen-meta"></div></div>
+    <div class="card"><div class="stat-label">Contrôle continu bac</div><div class="big" id="cc-avg">—</div><div class="hint" id="cc-meta"></div></div>
   </div>
+  <div class="card">
+    <div class="stat-label">Détail par matière</div>
+    <div id="subjects"></div>
+    <p class="hint">Touche une matière pour voir ou ajouter ses notes. La moyenne générale dépend des coefficients de ton lycée, réglables dans chaque matière.</p>
+  </div>
+</section>
 
-  <nav class="tabbar">
-    <button class="tab active" data-target="page-home">01 · Aperçu</button>
-    <button class="tab" data-target="page-grades">02 · Mes notes</button>
-    <button class="tab" data-target="page-bac">03 · Objectif bac</button>
-  </nav>
+<section id="page-grades" class="page">
+  <div class="eyebrow">Calcul précis par matière</div>
+  <h1>Mes notes</h1>
+  <p class="subtitle">Ajoute tes notes ou recopie la moyenne de ton bulletin.</p>
+  <div class="pills" data-years></div>
+  <div class="pills" data-periods="grades"></div>
+  <div class="card">
+    <label for="subject">Matière</label><select id="subject"></select>
+    <div class="grid-2">
+      <div><label for="note">Note sur 20</label><input id="note" inputmode="decimal" placeholder="ex : 14,5"></div>
+      <div><label for="coef">Coefficient</label><input id="coef" inputmode="decimal" value="1"></div>
+    </div>
+    <button class="btn" id="add-note">Ajouter cette note</button>
+    <div class="msg" id="msg" role="alert"></div>
+  </div>
+  <div class="card">
+    <div class="stat-label" id="period-label"></div>
+    <div class="big" id="period-avg">—</div>
+    <div id="notes"></div>
+    <label for="direct">Ou moyenne du bulletin (remplace les notes)</label><input id="direct" inputmode="decimal" placeholder="laisser vide">
+  </div>
+  <div class="card">
+    <div class="stat-label">Moyenne annuelle de la matière</div>
+    <div class="big" id="year-avg">—</div>
+    <label for="annual">Moyenne annuelle officielle, si tu l’as</label><input id="annual" inputmode="decimal" placeholder="laisser vide">
+    <label for="gcoef">Coefficient dans la moyenne générale</label><input id="gcoef" inputmode="decimal">
+    <p class="hint" id="subject-hint"></p>
+  </div>
+</section>
 
-  <script>
-    const STORAGE_KEY = "reperes_perso_v1";
-    const DEFAULT_SUBJECTS = ["Maths", "NSI", "Physique-Chimie", "SVT", "Français", "Histoire-Géo", "Anglais", "EPS"];
+<section id="page-bac" class="page">
+  <div class="eyebrow">Simulateur</div>
+  <h1>Objectif bac</h1>
+  <p class="subtitle">Laisse vide ce que tu n’as pas encore.</p>
+  <div class="card">
+    <label for="mention">Objectif</label>
+    <select id="mention"><option value="10">Avoir le bac (10)</option><option value="12">Assez bien (12)</option><option value="14">Bien (14)</option><option value="16">Très bien (16)</option></select>
+  </div>
+  <div class="card" id="result" aria-live="polite"></div>
+  <div class="card"><div class="stat-label">Mes notes d’épreuves</div><div id="exams"></div></div>
+</section>
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (_) {}
-      const subjects = {};
-      DEFAULT_SUBJECTS.forEach((s) => { subjects[s] = []; });
-      return { subjects, bac: { fre: "", fro: "", maths: "", mention: "1200" } };
-    }
+<div class="card">
+  <p class="hint" style="margin:0">Estimation non officielle (session 2027). Tes notes restent dans ce navigateur, sur cet appareil.</p>
+  <button class="btn btn-secondary" id="reset">Effacer toutes mes données</button>
+</div>
+</div>
 
-    let state = loadState();
+<nav class="tabbar">
+  <button class="tab active" data-page="home">01 · Aperçu</button>
+  <button class="tab" data-page="grades">02 · Mes notes</button>
+  <button class="tab" data-page="bac">03 · Objectif bac</button>
+</nav>
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+<script>
+// ---------- 1. Mémoire ----------
+const KEY = 'reperes_perso_v2';
+const blank = () => ({voie:'G', mode:'3', names:{}, opts:[], notes:{}, direct:{}, annual:{}, gcoef:{}, ex:{}, mention:'12'});
 
-    function parseNum(str, min, max, label) {
-      const cleaned = String(str ?? "").trim().replace(",", ".");
-      if (cleaned === "") throw new Error(`Entre une valeur pour « ${label} ».`);
-      const val = Number(cleaned);
-      if (Number.isNaN(val) || !Number.isFinite(val)) throw new Error(`Valeur invalide pour « ${label} ».`);
-      if (min !== null && val < min) throw new Error(`« ${label} » doit être supérieur ou égal à ${min}.`);
-      if (max !== null && val > max) throw new Error(`« ${label} » doit être inférieur ou égal à ${max}.`);
-      return val;
-    }
+// Reprend les notes saisies dans la première version
+function fromOld(o) {
+  const s = blank(), ren = id => ({HG:'hg',LVA:'lva',LVB:'lvb',ES:'es',EMC:'emc',EPS:'eps',SPE:'speab'})[id] || id;
+  for (const [k, v] of Object.entries(o.cc || {})) {
+    const [id, y] = k.split('_');
+    if (id === 'EPS') s.ex.eps = v; else (s.annual[y] ??= {})[ren(id)] = v;
+  }
+  for (const [k, list] of Object.entries(o.trim || {}))
+    for (const [id, v] of Object.entries(list)) ((s.direct['3'+k[0]] ??= {})[ren(id)] ??= {})[k[1]] = v;
+  for (const [id, v] of Object.entries(o.names || {})) s.names[ren(id)] = v;
+  (o.opts || []).forEach((p, i) => { const id = 'optold'+i; s.opts.push({id, name:p.name || 'Option', years:'T'}); (s.annual.T ??= {})[id] = p.note; });
+  Object.assign(s.ex, o.ex); s.mention = o.mention || '12';
+  return s;
+}
+let S = blank();
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  const old = JSON.parse(localStorage.getItem('reperes-bac-v1'));
+  if (saved) S = Object.assign(S, saved); else if (old) S = fromOld(old);
+} catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
-    // Équivalent de ta boucle precis_moy() pour une matière donnée
-    function subjectAverage(notesArr) {
-      let totalCoef = 0;
-      let weightedSum = 0;
-      for (const item of notesArr) {
-        totalCoef += item.coef;
-        weightedSum += item.note * item.coef;
-      }
-      return totalCoef > 0 ? weightedSum / totalCoef : null;
-    }
+// ---------- 2. Matières ----------
+let year = 'T', period = '1', current = 'hg';
+function subjects(y) {
+  const name = (id, def) => S.names[id] || def;
+  const list = [
+    ...(y === '1' ? [['fr','Français']] : [['philo','Philosophie']]),
+    ['spe1', name('spe1','Spécialité 1')], ['spe2', name('spe2','Spécialité 2')],
+    ...(y === '1' ? [['speab', name('speab','Spé abandonnée')]] : []),
+    ['hg','Histoire-Géo'], ['lva', name('lva','LVA')], ['lvb', name('lvb','LVB')],
+    ['es', S.voie === 'G' ? 'Ens. scientifique' : 'Mathématiques'],
+    ['emc','EMC'], ['eps','EPS'],
+  ];
+  for (const o of S.opts) if (o.years.includes(y)) list.push([o.id, o.name]);
+  return list;
+}
 
-    function globalAverage() {
-      const avgs = Object.values(state.subjects)
-        .map(subjectAverage)
-        .filter((v) => v !== null);
-      if (!avgs.length) return null;
-      return avgs.reduce((a, b) => a + b, 0) / avgs.length;
-    }
+// ---------- 3. Calculs ----------
+function num(txt, max = 20) {
+  const t = String(txt ?? '').trim().replace(',', '.');
+  if (!t) return null;
+  const n = Number(t);
+  return n >= 0 && n <= max ? n : null;
+}
+function weighted(list) {
+  let pts = 0, coefs = 0;
+  for (const [n, c] of list) if (n !== null && c > 0) { pts += n * c; coefs += c; }
+  return {pts, coefs, avg: coefs ? pts / coefs : null};
+}
+const periodsOf = () => S.mode === '3' ? ['1','2','3'] : ['1','2'];
+const notesOf = (y, id, p) => S.notes[S.mode+y]?.[id]?.[p] ?? [];
+// Moyenne d'une période : celle du bulletin si saisie, sinon calculée avec les notes
+function periodAvg(y, id, p) {
+  return num(S.direct[S.mode+y]?.[id]?.[p]) ?? weighted(notesOf(y, id, p).map(x => [x.n, x.c])).avg;
+}
+// Moyenne annuelle : l'officielle si saisie, sinon moyenne des périodes remplies
+function yearAvg(y, id) {
+  return num(S.annual[y]?.[id]) ?? weighted(periodsOf().map(p => [periodAvg(y, id, p), 1])).avg;
+}
+const gcoef = (y, id) => num(S.gcoef[y]?.[id], 100) ?? 1;
+function general(y, p) {
+  return weighted(subjects(y).map(([id]) => [p === 'year' ? yearAvg(y, id) : periodAvg(y, id, p), gcoef(y, id)]));
+}
+// Contrôle continu : 40 coefficients + 2 par option et par année
+function ccResult() {
+  const list = [];
+  for (const y of ['1','T'])
+    for (const id of ['hg','lva','lvb','es']) list.push([yearAvg(y, id), 3]);
+  list.push([yearAvg('1','emc'), 1], [yearAvg('T','emc'), 1], [yearAvg('1','speab'), 8], [num(S.ex.eps), 6]);
+  const base = weighted(list);
+  const opts = [];
+  for (const o of S.opts) for (const y of o.years) opts.push([yearAvg(y, o.id), 2]);
+  const extra = weighted(opts);
+  return {...weighted(list.concat(opts)), baseCoefs: base.coefs, optCoefs: extra.coefs};
+}
+function exams() {
+  const g = S.voie === 'G';
+  return [['fre','Français écrit (1re)',5], ['fro','Français oral (1re)',5], ['maths','Maths anticipées (1re)',2],
+    ['spe1', S.names.spe1 || 'Spécialité 1', 16], ['spe2', S.names.spe2 || 'Spécialité 2', 16],
+    ['philo','Philosophie', g ? 8 : 4], ['go','Grand oral', g ? 8 : 12]];
+}
+function bacResult() {
+  const cc = ccResult();
+  if (cc.avg === null) return null;
+  const ccCoefs = 40 + cc.optCoefs;   // le CC manquant est supposé égal à ta moyenne actuelle
+  const total = ccCoefs + 60;
+  const done = weighted(exams().map(([id,, c]) => [num(S.ex[id]), c]));
+  const points = cc.avg * ccCoefs + done.pts, left = 60 - done.coefs;
+  return {total, points, left, required: left ? (Number(S.mention) * total - points) / left : null};
+}
 
-    function renderSubjectsSelect() {
-      const sel = document.getElementById("subject-select");
-      const current = sel.value || Object.keys(state.subjects)[0];
-      sel.innerHTML = "";
-      Object.keys(state.subjects).forEach((subj) => {
-        const opt = document.createElement("option");
-        opt.value = subj;
-        opt.textContent = subj;
-        sel.appendChild(opt);
-      });
-      sel.value = current;
-    }
+// ---------- 4. Affichage ----------
+const $ = id => document.getElementById(id);
+const fmt = n => n === null ? '—' : n.toFixed(2).replace('.', ',');
+function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function mark(input, max = 20) { input.classList.toggle('bad', input.value.trim() !== '' && num(input.value, max) === null); }
+function setInput(id, value, max) { $(id).value = value ?? ''; mark($(id), max); }
+function pills(box, items, active, pick) {
+  box.replaceChildren(...items.map(([v, label]) => {
+    const b = el('button', {className: v === active ? 'active' : ''}, label);
+    b.onclick = () => { pick(v); render(); };
+    return b;
+  }));
+}
+let homePeriod = 'year';
+// Recalcule les résultats sans redessiner les champs en cours de saisie
+function refresh() {
+  const g = general(year, homePeriod), cc = ccResult();
+  $('gen-avg').textContent = fmt(g.avg);
+  $('gen-meta').textContent = year === '1' ? 'En Première' : 'En Terminale';
+  $('cc-avg').textContent = fmt(cc.avg);
+  $('cc-meta').textContent = `${cc.baseCoefs} coefficients remplis sur 40`;
+  $('subjects').replaceChildren(...subjects(year).map(([id, label]) => {
+    const a = homePeriod === 'year' ? yearAvg(year, id) : periodAvg(year, id, homePeriod);
+    const fill = el('div', {className:'bar-fill'}); fill.style.width = (a ?? 0) * 5 + '%';
+    const row = el('button', {className:'subject-row'}, el('span', {}, label), el('div', {className:'bar-wrap'}, fill), el('span', {}, fmt(a)));
+    row.onclick = () => { current = id; if (homePeriod !== 'year') period = homePeriod; show('grades'); render(); };
+    return row;
+  }));
+  $('period-avg').textContent = fmt(periodAvg(year, current, period));
+  $('year-avg').textContent = fmt(yearAvg(year, current));
 
-    function renderGradesPage() {
-      const subj = document.getElementById("subject-select").value;
-      const list = state.subjects[subj] || [];
-      const avg = subjectAverage(list);
-      document.getElementById("subject-avg").textContent = avg !== null ? `${avg.toFixed(2)} / 20` : "— / 20";
+  const r = bacResult();
+  const say = (head, text, bad) => $('result').replaceChildren(el('div', {className:'stat-label'}, 'Résultat'),
+    el('div', {className:'big', style: bad ? 'color:var(--danger)' : ''}, head), el('div', {className:'hint'}, text));
+  if (!r) return say('—', 'Entre au moins une moyenne comptant pour le contrôle continu.');
+  if (!r.left) {
+    const a = r.points / r.total;
+    const v = a >= 16 ? 'Mention Très bien' : a >= 14 ? 'Mention Bien' : a >= 12 ? 'Mention Assez bien' : a >= 10 ? 'Admis' : a >= 8 ? 'Rattrapage' : 'Non admis';
+    return say(fmt(a) + ' / 20', `${v} (estimation, hors décision du jury).`, a < 10);
+  }
+  const info = `Il reste ${r.left} coefficients d’épreuves. Contrôle continu rempli : ${cc.baseCoefs}/40, le reste est supposé au même niveau.`;
+  if (r.required <= 0) return say('Seuil atteint', info);
+  if (r.required > 20) return say('Hors d’atteinte', 'Il faudrait plus de 20 aux épreuves restantes. ' + info, true);
+  say(fmt(Math.ceil(r.required * 100 - 1e-7) / 100) + ' / 20', 'À viser en moyenne aux épreuves restantes. ' + info);
+}
+function render() {
+  const per = periodsOf(), word = S.mode === '3' ? 'Trim.' : 'Sem.';
+  if (!per.includes(period)) period = '1';
+  if (homePeriod !== 'year' && !per.includes(homePeriod)) homePeriod = 'year';
+  document.querySelectorAll('[data-years]').forEach(b => pills(b, [['1','Première'],['T','Terminale']], year, v => year = v));
+  const items = per.map(p => [p, `${word} ${p}`]);
+  pills(document.querySelector('[data-periods=home]'), [...items, ['year','Année']], homePeriod, v => homePeriod = v);
+  pills(document.querySelector('[data-periods=grades]'), items, period, v => period = v);
 
-      const container = document.getElementById("notes-list");
-      container.innerHTML = "";
-      if (!list.length) {
-        container.innerHTML = `<div style="color:var(--muted); font-size:13px;">Aucune note enregistrée en ${subj}.</div>`;
-        return;
-      }
-      list.forEach((item, idx) => {
-        const row = document.createElement("div");
-        row.className = "note-item";
-        row.innerHTML = `<span><strong>${item.note}</strong> / 20 · <span style="color:var(--muted);">coef ${item.coef}</span></span>`;
-        const del = document.createElement("button");
-        del.className = "del-btn";
-        del.textContent = "Suppr.";
-        del.onclick = () => {
-          state.subjects[subj].splice(idx, 1);
-          saveState();
-          renderGradesPage();
-          renderHomePage();
-        };
-        row.appendChild(del);
-        container.appendChild(row);
-      });
-    }
+  const list = subjects(year);
+  if (!list.some(s => s[0] === current)) current = 'hg';
+  $('subject').replaceChildren(...list.map(([id, label]) => el('option', {value:id}, label)));
+  $('subject').value = current;
+  $('msg').textContent = '';
+  $('period-label').textContent = `Moyenne du ${S.mode === '3' ? 'trimestre' : 'semestre'} ${period}`;
+  $('notes').replaceChildren(...notesOf(year, current, period).map((x, i) => {
+    const del = el('button', {className:'del'}, 'Suppr.');
+    del.onclick = () => { S.notes[S.mode+year][current][period].splice(i, 1); save(); render(); };
+    return el('div', {className:'note-item'}, el('span', {}, `${String(x.n).replace('.', ',')} / 20 · coef ${String(x.c).replace('.', ',')}`), del);
+  }));
+  setInput('direct', S.direct[S.mode+year]?.[current]?.[period]);
+  setInput('annual', S.annual[year]?.[current]);
+  setInput('gcoef', S.gcoef[year]?.[current] ?? '1', 100);
+  $('subject-hint').textContent =
+    current === 'eps' ? 'Pour le bac, seule la note de CCF compte : saisis-la dans Objectif bac.' :
+    current === 'es' && year === '1' && S.voie === 'G' ? 'Si tu suis les maths spécifiques, elles comptent pour 40 % de cette moyenne : saisis la moyenne combinée.' : '';
 
-    function renderHomePage() {
-      const names = Object.keys(state.subjects);
-      const totalNotes = Object.values(state.subjects).reduce((acc, arr) => acc + arr.length, 0);
-      const gAvg = globalAverage();
+  $('exams').replaceChildren(...[...exams(), ['eps','EPS (note de CCF)',6]].map(([id, label, c]) => {
+    const input = el('input', {id:'ex-'+id, inputMode:'decimal', placeholder:'—', value:S.ex[id] ?? ''});
+    mark(input);
+    input.oninput = () => { S.ex[id] = input.value; mark(input); save(); refresh(); };
+    return el('div', {}, el('label', {htmlFor:'ex-'+id}, `${label} · coef ${c}`), input);
+  }));
+  $('opt-list').replaceChildren(...S.opts.map(o => {
+    const del = el('button', {className:'del'}, 'Retirer');
+    del.onclick = () => { S.opts = S.opts.filter(x => x !== o); save(); render(); };
+    const when = {'1':'Première', T:'Terminale', '1T':'Première et Terminale'}[o.years];
+    return el('div', {className:'note-item'}, el('span', {}, `${o.name} · ${when}`), del);
+  }));
+  refresh();
+}
 
-      document.getElementById("stat-subjects").textContent = names.length;
-      document.getElementById("stat-avg").textContent = gAvg !== null ? gAvg.toFixed(2) : "—";
-      document.getElementById("stat-notes").textContent = totalNotes;
-
-      document.getElementById("home-big-avg").textContent = gAvg !== null ? `${gAvg.toFixed(2)} / 20` : "— / 20";
-      document.getElementById("home-bar").style.width = `${gAvg !== null ? Math.min(100, (gAvg / 20) * 100) : 0}%`;
-
-      const listEl = document.getElementById("home-subjects");
-      listEl.innerHTML = "";
-      names.forEach((subj) => {
-        const avg = subjectAverage(state.subjects[subj]);
-        const pct = avg !== null ? Math.min(100, (avg / 20) * 100) : 0;
-        const row = document.createElement("div");
-        row.className = "subject-row";
-        row.innerHTML = `
-          <span>${subj}</span>
-          <div class="bar-wrap" style="margin:0;"><div class="bar-fill" style="width:${pct}%"></div></div>
-          <span class="subject-val">${avg !== null ? `${avg.toFixed(2)}/20` : "—"}</span>
-        `;
-        listEl.appendChild(row);
-      });
-    }
-
-    function renderBacInputs() {
-      document.getElementById("bac-fre").value = state.bac?.fre ?? "";
-      document.getElementById("bac-fro").value = state.bac?.fro ?? "";
-      document.getElementById("bac-maths").value = state.bac?.maths ?? "";
-      document.getElementById("bac-mention").value = state.bac?.mention ?? "1200";
-    }
-
-    document.getElementById("add-note-btn").addEventListener("click", () => {
-      const msg = document.getElementById("grade-msg");
-      msg.className = "msg";
-      try {
-        const subj = document.getElementById("subject-select").value;
-        const note = parseNum(document.getElementById("note-input").value, 0, 20, "Note");
-        const coef = parseNum(document.getElementById("coef-input").value, 0.1, null, "Coefficient");
-        state.subjects[subj].push({ note, coef });
-        saveState();
-        document.getElementById("note-input").value = "";
-        msg.textContent = `Note ${note}/20 (coef ${coef}) ajoutée en ${subj}.`;
-        renderGradesPage();
-        renderHomePage();
-      } catch (err) {
-        msg.className = "msg err";
-        msg.textContent = err.message;
-      }
-    });
-
-    document.getElementById("clear-subject-btn").addEventListener("click", () => {
-      const subj = document.getElementById("subject-select").value;
-      state.subjects[subj] = [];
-      saveState();
-      renderGradesPage();
-      renderHomePage();
-    });
-
-    document.getElementById("subject-select").addEventListener("change", renderGradesPage);
-
-    document.getElementById("calc-bac-btn").addEventListener("click", () => {
-      const resBox = document.getElementById("bac-result");
-      try {
-        const fre = parseNum(document.getElementById("bac-fre").value, 0, 20, "Français écrit");
-        const fro = parseNum(document.getElementById("bac-fro").value, 0, 20, "Français oral");
-        const maths = parseNum(document.getElementById("bac-maths").value, 0, 20, "Mathématiques");
-        const threshold = Number(document.getElementById("bac-mention").value);
-        const mentionLabel = document.getElementById("bac-mention").selectedOptions[0].textContent.split(" (")[0];
-
-        state.bac = {
-          fre: document.getElementById("bac-fre").value,
-          fro: document.getElementById("bac-fro").value,
-          maths: document.getElementById("bac-maths").value,
-          mention: String(threshold)
-        };
-        saveState();
-
-        const gAvg = globalAverage() ?? 0;
-        const points = gAvg * 40 + fre * 5 + fro * 5 + maths * 2;
-        const missing = threshold - points;
-        const required = Math.max(0, missing / 48);
-
-        let headline, detail, color;
-        if (missing <= 0) {
-          headline = "Objectif atteint";
-          detail = `Tu dépasses déjà le seuil de ${threshold} points (${points.toFixed(1)} pts estimés).`;
-          color = "var(--green)";
-        } else if (required > 20) {
-          headline = "Objectif hors d’atteinte";
-          detail = `Il faudrait ${missing.toFixed(1)} points supplémentaires aux épreuves restantes (${points.toFixed(1)} pts estimés).`;
-          color = "var(--danger)";
-        } else {
-          headline = `${required.toFixed(2)} / 20 à viser`;
-          detail = `Pour la mention « ${mentionLabel} » (${threshold} pts), il manque ${missing.toFixed(1)} points (${points.toFixed(1)} pts estimés).`;
-          color = "var(--green)";
-        }
-
-        resBox.innerHTML = `
-          <div class="stat-label">Résultat de la simulation</div>
-          <div style="font-size:24px; font-weight:800; color:${color}; margin-top:8px;">${headline}</div>
-          <div style="color:var(--muted); font-size:13px; margin-top:6px;">${detail}</div>
-        `;
-      } catch (err) {
-        resBox.innerHTML = `
-          <div class="stat-label">Erreur de saisie</div>
-          <div style="color:var(--danger); font-weight:700; margin-top:8px;">${err.message}</div>
-        `;
-      }
-    });
-
-    document.querySelectorAll(".tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.target).classList.add("active");
-        if (btn.dataset.target === "page-home") renderHomePage();
-        if (btn.dataset.target === "page-grades") renderGradesPage();
-      });
-    });
-
-    renderSubjectsSelect();
-    renderBacInputs();
-    renderHomePage();
-    renderGradesPage();
-  </script>
+// ---------- 5. Actions ----------
+function show(page) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.page === page));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
+  scrollTo(0, 0);
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { show(t.dataset.page); render(); });
+for (const id of ['voie','mode','mention']) {
+  $(id).value = S[id];
+  $(id).onchange = () => { S[id] = $(id).value; save(); render(); };
+}
+for (const id of ['spe1','spe2','speab','lva','lvb']) {
+  $('n-'+id).value = S.names[id] ?? '';
+  $('n-'+id).oninput = () => { S.names[id] = $('n-'+id).value; save(); };
+  $('n-'+id).onchange = render;
+}
+$('profile').open = !S.names.spe1;
+$('add-opt').onclick = () => {
+  const name = $('opt-name').value.trim();
+  if (!name) return $('opt-name').focus();
+  S.opts.push({id:'opt' + Date.now(), name, years:$('opt-years').value});
+  $('opt-name').value = ''; save(); render();
+};
+$('subject').onchange = () => { current = $('subject').value; render(); };
+$('add-note').onclick = () => {
+  const n = num($('note').value), c = num($('coef').value, 100);
+  if (n === null || !c) return $('msg').textContent = 'Entre une note entre 0 et 20 et un coefficient supérieur à 0.';
+  (((S.notes[S.mode+year] ??= {})[current] ??= {})[period] ??= []).push({n, c});
+  $('note').value = ''; save(); render();
+};
+$('direct').oninput = () => { (((S.direct[S.mode+year] ??= {})[current] ??= {}))[period] = $('direct').value; mark($('direct')); save(); refresh(); };
+$('annual').oninput = () => { (S.annual[year] ??= {})[current] = $('annual').value; mark($('annual')); save(); refresh(); };
+$('gcoef').oninput = () => { (S.gcoef[year] ??= {})[current] = $('gcoef').value; mark($('gcoef'), 100); save(); refresh(); };
+let armed;
+$('reset').onclick = () => {
+  if (!armed) {
+    $('reset').textContent = 'Touche encore pour confirmer';
+    armed = setTimeout(() => { armed = null; $('reset').textContent = 'Effacer toutes mes données'; }, 4000);
+    return;
+  }
+  try { localStorage.removeItem('reperes-bac-v1'); } catch (e) {}
+  S = blank(); save(); location.reload();
+};
+render();
+</script>
 </body>
 </html>
