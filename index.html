@@ -47,6 +47,7 @@ input.bad{border-color:var(--danger);background:#FBEDEB}
 .tabbar{position:fixed;bottom:0;left:0;right:0;background:var(--dark);display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
 .tab{background:none;color:#D7E2DC;border:0;border-radius:10px;padding:11px 6px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .tab.active{background:var(--dark-active);color:var(--lime)}
+.imp-row{border-top:1px solid var(--border);padding:12px 0}.imp-row select{margin-top:6px}.imp-row label{margin:8px 0 4px}.imp-head{display:grid;grid-template-columns:1fr 1fr 74px;gap:4px;margin:8px 0}.imp-head select{padding:10px 0}
 .page{display:none}.page.active{display:block}
 </style>
 </head>
@@ -58,6 +59,14 @@ input.bad{border-color:var(--danger);background:#FBEDEB}
   <div class="eyebrow">Tableau de bord</div>
   <h1>Vue d’ensemble</h1>
   <p class="subtitle">Là où tu en es, sur 20.</p>
+
+  <div class="card">
+    <div class="stat-label">Importer un bulletin</div>
+    <p class="hint">PDF téléchargé depuis Pronote (pas une photo). Il est lu sur ton appareil et n’est pas envoyé.</p>
+    <input type="file" id="pdf" accept="application/pdf,.pdf" aria-label="Choisir un bulletin PDF">
+    <div class="msg" id="imp-msg" role="status"></div>
+    <div id="imp-check"></div>
+  </div>
 
   <details class="card" id="profile">
     <summary>Mon profil (à remplir en premier)</summary>
@@ -246,7 +255,7 @@ function bacResult() {
 
 // ---------- 4. Affichage ----------
 const $ = id => document.getElementById(id);
-const fmt = n => n === null ? '—' : n.toFixed(2).replace('.', ',');
+const fmt = n => n === null ? '—' : (Math.round((n + 1e-9) * 100) / 100).toFixed(2).replace('.', ',');
 function el(tag, props, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
 function mark(input, max = 20) { input.classList.toggle('bad', input.value.trim() !== '' && num(input.value, max) === null); }
 function setInput(id, value, max) { $(id).value = value ?? ''; mark($(id), max); }
@@ -330,6 +339,146 @@ function render() {
   }));
   refresh();
 }
+
+// ---------- Import d'un bulletin PDF ----------
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().trim();
+
+// Morceaux de texte avec leur position -> matières et moyennes
+function readBulletin(items) {
+  const all = items.filter(i => i.str.trim()).map(i => ({s:i.str.trim(), x:i.transform[4], y:i.transform[5], w:i.width}));
+  const find = re => all.find(i => re.test(plain(i.s)));
+  const an = find(/^AN\.?$/), eleve = find(/^ELEVE$/), head = find(/^MATIERES?$/);
+  if (!eleve || !head) return null;
+  const mid = i => i.x + i.w / 2;
+  const title = find(/(TRIMESTRE|SEMESTRE)/), klass = find(/^(1 ?E?RE|PREMIERE|T ?LE|TERM)/);
+  const t = title && plain(title.s).match(/(\d)\s*(ER|EME|E)?\s*(TRIMESTRE|SEMESTRE)/);
+  const choice = find(/TERMINALE.*:/);
+  const edsY = Math.max(-1, ...all.filter(i => /^(EDS|SPECIALITE|ENSEIGNEMENTS? DE SP)/.test(plain(i.s))).map(i => i.y));
+  const end = find(/^MOYENNES? GENERALES?/);
+  const limit = an ? an.x - 30 : eleve.x - 45;
+  const rows = [];
+  for (const name of all) {
+    const n = plain(name.s);
+    if (name.x >= limit || name.x + name.w / 2 >= limit || name.y >= head.y - 8 || (end && name.y <= end.y + 3)) continue;
+    if (!/[A-Z]{3}/.test(n) || /^(TRONC|EDS|SPECIALITE|ENSEIGNEMENTS? DE SP|OPTIONS?$|MME |M\. |MR )/.test(n)) continue;
+    // Les nombres de la même ligne, avec leur position estimée
+    const nums = [];
+    for (const i of all) if (Math.abs(i.y - name.y) < 3 && i.x > name.x)
+      for (const m of i.s.matchAll(/(?<![\d\/])\d{1,2}[,.]\d{1,2}(?![\d\/])/g))
+        nums.push({v:m[0].replace('.', ','), x:i.x + i.w * (m.index + m[0].length / 2) / i.s.length});
+    const at = col => col ? (nums.find(k => Math.abs(k.x - mid(col)) < 11)?.v ?? '') : '';
+    const row = {name:name.s, avg:at(eleve), annual:at(an), eds: edsY > 0 && name.y <= edsY + 3};
+    if (row.avg || row.annual) rows.push(row);
+  }
+  return {rows, year: klass && /^(T|TERM)/.test(plain(klass.s)) ? 'T' : '1',
+    mode: t && t[3] === 'SEMESTRE' ? '2' : '3', period: t ? t[1] : '1',
+    kept: choice ? plain(choice.s).split(':').pop().split(/\s+-\s+|,|\+/).map(spec) : []};
+}
+function spec(name) {
+  const n = plain(name);
+  if (/^ED\.? ?PHYS|EPPCS/.test(n)) return 'EPPCS';
+  if (/^MATH/.test(n)) return 'Mathématiques';
+  if (/NUMERIQUE|^NSI/.test(n)) return 'NSI';
+  if (/PHYSIQUE|^PC$/.test(n)) return 'Physique-Chimie';
+  if (/VIE|^SVT/.test(n)) return 'SVT';
+  if (/ECONOM|^SES/.test(n)) return 'SES';
+  if (/GEOPOL|^HGGSP/.test(n)) return 'HGGSP';
+  if (/HUMANIT|^HLP/.test(n)) return 'HLP';
+  if (/LLCE|LANGUES?.*LITT/.test(n)) return 'LLCER';
+  return name.trim();
+}
+function guess(row, imp) {
+  const n = plain(row.name);
+  if (row.eds) {
+    const s = spec(row.name), known = ['spe1','spe2','speab'].find(id => S.names[id] && spec(S.names[id]) === s);
+    if (known) return known;
+    if (imp.year === '1') {
+      const k = imp.kept.indexOf(s);
+      return k === 0 || k === 1 ? 'spe' + (k + 1) : imp.kept.length === 2 ? 'speab' : '';
+    }
+    return ['spe1','spe2'][imp.rows.filter(r => r.eds).indexOf(row)] ?? '';
+  }
+  if (/SCIENTIF/.test(n) || (S.voie === 'T' && /^MATH/.test(n))) return 'es';
+  if (/LVA|LV1/.test(n)) return 'lva';
+  if (/LVB|LV2/.test(n)) return 'lvb';
+  if (/LETTRES|FRANCAIS/.test(n)) return 'fr';
+  if (/PHILO/.test(n)) return 'philo';
+  if (/HIST/.test(n)) return 'hg';
+  if (/MORAL|CIVIQUE|^EMC/.test(n)) return 'emc';
+  if (/PHYSIQUE.*SPORT|^E\.?P\.?S/.test(n)) return 'eps';
+  return S.opts.find(o => o.years.includes(imp.year) && plain(o.name) === n)?.id ?? '';
+}
+
+function showCheck(imp) {
+  const box = $('imp-check');
+  const choose = (label, options, value) => {
+    const s = el('select', {ariaLabel:label}, ...options.map(([v, t]) => el('option', {value:v}, t)));
+    s.value = value; return s;
+  };
+  const yearSel = choose('Année', [['1','Première'],['T','Terminale']], imp.year);
+  const modeSel = choose('Découpage', [['3','Trimestre'],['2','Semestre']], imp.mode);
+  const perSel = choose('Numéro', [['1','n° 1'],['2','n° 2'],['3','n° 3']], imp.period);
+  yearSel.onchange = () => { imp.year = yearSel.value; showCheck(imp); };
+  modeSel.onchange = () => { imp.mode = modeSel.value; };
+  perSel.onchange = () => { imp.period = perSel.value; };
+  const dests = [['?','À choisir…'], ['','Ignorer'], ...subjects(imp.year).map(([id, label]) => [id, label])];
+  const lines = imp.rows.map(row => {
+    const dest = choose('Destination de ' + row.name, dests, guess(row, imp) || (row.eds ? '?' : ''));
+    const avg = el('input', {value:row.avg, inputMode:'decimal', ariaLabel:'Moyenne ' + row.name});
+    const ann = el('input', {value:row.annual, inputMode:'decimal', ariaLabel:'Moyenne annuelle ' + row.name});
+    const node = el('div', {className:'imp-row'}, el('b', {}, row.name), dest,
+      el('div', {className:'grid-2'}, el('div', {}, el('label', {}, 'Période'), avg), el('div', {}, el('label', {}, 'Annuelle'), ann)));
+    return {row, dest, avg, ann, node};
+  });
+  const ok = el('button', {className:'btn'}, 'Enregistrer ces moyennes');
+  const cancel = el('button', {className:'btn btn-secondary'}, 'Annuler');
+  const close = msg => { box.replaceChildren(); $('pdf').value = ''; $('imp-msg').textContent = msg; };
+  cancel.onclick = () => close('');
+  ok.onclick = () => {
+    if (lines.some(l => l.dest.value === '?')) return $('imp-msg').textContent = 'Choisis la case de chaque spécialité marquée « À choisir » (en haut du tableau, vérifie aussi l’année).';
+    const used = lines.filter(l => l.dest.value);
+    const bad = v => v.trim() !== '' && num(v) === null;
+    if (new Set(used.map(l => l.dest.value)).size !== used.length) return $('imp-msg').textContent = 'Deux lignes vont dans la même matière : corrige avant d’enregistrer.';
+    if (used.some(l => bad(l.avg.value) || bad(l.ann.value))) return $('imp-msg').textContent = 'Une moyenne n’est pas comprise entre 0 et 20.';
+    const y = imp.year, p = imp.period;
+    if (Number(p) > Number(imp.mode)) return $('imp-msg').textContent = 'Un semestre ne peut être que le n° 1 ou 2.';
+    S.mode = imp.mode; $('mode').value = S.mode; S.annFrom ??= {};
+    for (const {row, dest, avg, ann} of used) {
+      const id = dest.value;
+      if (avg.value.trim()) (((S.direct[S.mode+y] ??= {})[id] ??= {}))[p] = avg.value.trim();
+      // la moyenne annuelle d'un bulletin plus ancien ne remplace pas celle d'un plus récent
+      if (ann.value.trim() && Number(p) / Number(imp.mode) >= ((S.annFrom[y] ??= {})[id] ?? 0)) {
+        (S.annual[y] ??= {})[id] = ann.value.trim(); S.annFrom[y][id] = Number(p) / Number(imp.mode);
+      }
+      let label = '';
+      if (id.startsWith('spe')) label = spec(row.name);
+      if (id === 'lva' || id === 'lvb') label = row.name.replace(/\s*LV ?[AB12]\b/i, '').toLowerCase().replace(/^./, c => c.toUpperCase());
+      if (label && !S.names[id]) { S.names[id] = label; $('n-'+id).value = label; }
+    }
+    year = y; period = p; homePeriod = p; save(); render();
+    close(`${used.length} matières enregistrées.`);
+  };
+  box.replaceChildren(el('p', {className:'hint'}, 'Vérifie avant d’enregistrer. Les valeurs remplaceront celles déjà saisies pour cette période.'),
+    ...(lines.some(l => l.dest.value === '?') ? [el('p', {className:'msg'}, 'Ce bulletin n’indique pas quelle spécialité tu abandonnes : choisis les cases « À choisir ».')] : []),
+    el('div', {className:'imp-head'}, yearSel, modeSel, perSel), ...lines.map(l => l.node), ok, cancel);
+}
+
+$('pdf').onchange = async () => {
+  const file = $('pdf').files[0];
+  if (!file) return;
+  $('imp-check').replaceChildren(); $('imp-msg').textContent = 'Lecture en cours…';
+  try {
+    const lib = await import(PDFJS + 'pdf.min.mjs');
+    lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+    const doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer()), isEvalSupported:false}).promise;
+    const imp = readBulletin((await (await doc.getPage(1)).getTextContent()).items);
+    if (!imp || !imp.rows.length) return $('imp-msg').textContent = 'Je ne reconnais pas ce bulletin. Il faut le PDF Pronote d’origine, pas une photo ou un scan.';
+    $('imp-msg').textContent = ''; showCheck(imp);
+  } catch (e) {
+    $('imp-msg').textContent = 'Lecture impossible. Vérifie ta connexion et que le fichier est bien un PDF.';
+  }
+};
 
 // ---------- 5. Actions ----------
 function show(page) {
